@@ -1,26 +1,63 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import BookCard from './components/BookCard'
 import BookForm from './components/BookForm'
-import { mockBooks } from './data/mockBooks'
+import { supabase } from './lib/supabaseClient'
 import './App.css'
 
 function App() {
-  const [books, setBooks] = useState(mockBooks)
+  const [books, setBooks] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
   const [editingBook, setEditingBook] = useState(null)
 
-  const handleAddBook = (bookData) => {
-    const newBook = { id: crypto.randomUUID(), ...bookData }
-    // books.push(newBook) 처럼 기존 배열을 직접 바꾸면 React가 "값이 바뀌었다"는 걸
-    // 감지하지 못해 화면이 리렌더링되지 않을 수 있다. 그래서 스프레드로 새 배열을
-    // 만들어 setBooks에 전달해, React가 이전 배열과 다른 참조임을 알아채게 한다.
-    setBooks((prevBooks) => [...prevBooks, newBook])
+  useEffect(() => {
+    const fetchBooks = async () => {
+      const { data, error } = await supabase
+        .from('books')
+        .select('*')
+        .order('created_at', { ascending: true })
+
+      if (error) {
+        alert('책 목록을 불러오지 못했습니다: ' + error.message)
+      } else {
+        setBooks(data)
+      }
+
+      setIsLoading(false)
+    }
+
+    fetchBooks()
+  }, [])
+
+  const handleAddBook = async (bookData) => {
+    const { data, error } = await supabase
+      .from('books')
+      .insert(bookData)
+      .select()
+      .single()
+
+    if (error) {
+      alert('책을 등록하지 못했습니다: ' + error.message)
+      return
+    }
+
+    setBooks((prevBooks) => [...prevBooks, data])
   }
 
-  const handleUpdateBook = (bookData) => {
+  const handleUpdateBook = async (bookData) => {
+    const { data, error } = await supabase
+      .from('books')
+      .update(bookData)
+      .eq('id', editingBook.id)
+      .select()
+      .single()
+
+    if (error) {
+      alert('책을 수정하지 못했습니다: ' + error.message)
+      return
+    }
+
     setBooks((prevBooks) =>
-      prevBooks.map((book) =>
-        book.id === editingBook.id ? { ...book, ...bookData } : book,
-      ),
+      prevBooks.map((book) => (book.id === data.id ? data : book)),
     )
     setEditingBook(null)
   }
@@ -37,8 +74,15 @@ function App() {
     setEditingBook(null)
   }
 
-  const handleDeleteBook = (id) => {
+  const handleDeleteBook = async (id) => {
     if (!window.confirm('정말 삭제하시겠습니까?')) {
+      return
+    }
+
+    const { error } = await supabase.from('books').delete().eq('id', id)
+
+    if (error) {
+      alert('책을 삭제하지 못했습니다: ' + error.message)
       return
     }
 
@@ -59,7 +103,9 @@ function App() {
         onCancel={handleCancelEdit}
       />
 
-      {books.length === 0 ? (
+      {isLoading ? (
+        <p className="empty-message">불러오는 중...</p>
+      ) : books.length === 0 ? (
         <p className="empty-message">아직 기록된 책이 없습니다. 첫 책을 등록해 보세요.</p>
       ) : (
         <div className="book-grid">
