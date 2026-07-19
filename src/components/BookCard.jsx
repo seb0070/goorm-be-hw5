@@ -4,7 +4,7 @@ const STATUS_LABEL = {
   done: '완독',
 }
 
-function BookCard({ book, onEdit }) {
+function BookCard({ book, onEdit, onDelete }) {
   return (
     <div className="book-card">
       <h3>{book.title}</h3>
@@ -14,9 +14,14 @@ function BookCard({ book, onEdit }) {
       </p>
       {book.rating != null && <p className="book-rating">{'★'.repeat(book.rating)}</p>}
       {book.review && <p className="book-review">{book.review}</p>}
-      <button type="button" className="book-edit-button" onClick={() => onEdit(book)}>
-        수정
-      </button>
+      <div className="book-card-actions">
+        <button type="button" className="book-edit-button" onClick={() => onEdit(book)}>
+          수정
+        </button>
+        <button type="button" className="book-delete-button" onClick={() => onDelete(book.id)}>
+          삭제
+        </button>
+      </div>
     </div>
   )
 }

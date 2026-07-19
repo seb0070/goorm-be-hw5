@@ -37,6 +37,18 @@ function App() {
     setEditingBook(null)
   }
 
+  const handleDeleteBook = (id) => {
+    if (!window.confirm('정말 삭제하시겠습니까?')) {
+      return
+    }
+
+    setBooks((prevBooks) => prevBooks.filter((book) => book.id !== id))
+
+    if (editingBook?.id === id) {
+      setEditingBook(null)
+    }
+  }
+
   return (
     <main className="app">
       <h1>나의 서재</h1>
@@ -52,7 +64,12 @@ function App() {
       ) : (
         <div className="book-grid">
           {books.map((book) => (
-            <BookCard key={book.id} book={book} onEdit={setEditingBook} />
+            <BookCard
+              key={book.id}
+              book={book}
+              onEdit={setEditingBook}
+              onDelete={handleDeleteBook}
+            />
           ))}
         </div>
       )}
