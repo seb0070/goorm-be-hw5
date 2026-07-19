@@ -6,6 +6,7 @@ import './App.css'
 
 function App() {
   const [books, setBooks] = useState(mockBooks)
+  const [editingBook, setEditingBook] = useState(null)
 
   const handleAddBook = (bookData) => {
     const newBook = { id: crypto.randomUUID(), ...bookData }
@@ -15,18 +16,43 @@ function App() {
     setBooks((prevBooks) => [...prevBooks, newBook])
   }
 
+  const handleUpdateBook = (bookData) => {
+    setBooks((prevBooks) =>
+      prevBooks.map((book) =>
+        book.id === editingBook.id ? { ...book, ...bookData } : book,
+      ),
+    )
+    setEditingBook(null)
+  }
+
+  const handleFormSubmit = (bookData) => {
+    if (editingBook) {
+      handleUpdateBook(bookData)
+    } else {
+      handleAddBook(bookData)
+    }
+  }
+
+  const handleCancelEdit = () => {
+    setEditingBook(null)
+  }
+
   return (
     <main className="app">
       <h1>나의 서재</h1>
 
-      <BookForm onSubmit={handleAddBook} />
+      <BookForm
+        onSubmit={handleFormSubmit}
+        editingBook={editingBook}
+        onCancel={handleCancelEdit}
+      />
 
       {books.length === 0 ? (
         <p className="empty-message">아직 기록된 책이 없습니다. 첫 책을 등록해 보세요.</p>
       ) : (
         <div className="book-grid">
           {books.map((book) => (
-            <BookCard key={book.id} book={book} />
+            <BookCard key={book.id} book={book} onEdit={setEditingBook} />
           ))}
         </div>
       )}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const EMPTY_FORM = {
   title: '',
@@ -9,8 +9,24 @@ const EMPTY_FORM = {
   review: '',
 }
 
-function BookForm({ onSubmit }) {
+function BookForm({ onSubmit, editingBook, onCancel }) {
   const [form, setForm] = useState(EMPTY_FORM)
+  const isEditing = editingBook != null
+
+  useEffect(() => {
+    if (editingBook) {
+      setForm({
+        title: editingBook.title,
+        author: editingBook.author,
+        category: editingBook.category,
+        status: editingBook.status,
+        rating: editingBook.rating == null ? '' : editingBook.rating,
+        review: editingBook.review,
+      })
+    } else {
+      setForm(EMPTY_FORM)
+    }
+  }, [editingBook])
 
   const handleChange = (e) => {
     const { name, value } = e.target
@@ -35,6 +51,11 @@ function BookForm({ onSubmit }) {
     })
 
     setForm(EMPTY_FORM)
+  }
+
+  const handleCancel = () => {
+    setForm(EMPTY_FORM)
+    onCancel()
   }
 
   return (
@@ -81,7 +102,14 @@ function BookForm({ onSubmit }) {
         value={form.review}
         onChange={handleChange}
       />
-      <button type="submit">등록</button>
+      <div className="book-form-actions">
+        <button type="submit">{isEditing ? '수정 완료' : '등록'}</button>
+        {isEditing && (
+          <button type="button" onClick={handleCancel}>
+            취소
+          </button>
+        )}
+      </div>
     </form>
   )
 }

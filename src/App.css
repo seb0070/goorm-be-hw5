@@ -41,3 +41,12 @@
   font-size: 0.9rem;
   color: #333;
 }
+
+.book-form-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.book-edit-button {
+  margin-top: 0.75rem;
+}
