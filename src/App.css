@@ -1,0 +1,43 @@
+.app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.empty-message {
+  color: #666;
+  text-align: center;
+  margin-top: 3rem;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.book-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1rem;
+  text-align: left;
+}
+
+.book-author {
+  color: #444;
+  margin: 0.25rem 0;
+}
+
+.book-meta {
+  font-size: 0.85rem;
+  color: #888;
+}
+
+.book-rating {
+  color: #f5a623;
+}
+
+.book-review {
+  font-size: 0.9rem;
+  color: #333;
+}
