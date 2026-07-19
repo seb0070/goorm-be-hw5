@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import BookCard from './components/BookCard'
 import BookForm from './components/BookForm'
+import Modal from './components/Modal'
+import StatusTabs from './components/StatusTabs'
 import { supabase } from './lib/supabaseClient'
 import './App.css'
 
@@ -8,6 +10,15 @@ function App() {
   const [books, setBooks] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   const [editingBook, setEditingBook] = useState(null)
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [statusFilter, setStatusFilter] = useState('all')
+
+  const filteredBooks = useMemo(() => {
+    if (statusFilter === 'all') {
+      return books
+    }
+    return books.filter((book) => book.status === statusFilter)
+  }, [books, statusFilter])
 
   useEffect(() => {
     const fetchBooks = async () => {
@@ -37,10 +48,11 @@ function App() {
 
     if (error) {
       alert('책을 등록하지 못했습니다: ' + error.message)
-      return
+      return false
     }
 
     setBooks((prevBooks) => [...prevBooks, data])
+    return true
   }
 
   const handleUpdateBook = async (bookData) => {
@@ -53,24 +65,38 @@ function App() {
 
     if (error) {
       alert('책을 수정하지 못했습니다: ' + error.message)
-      return
+      return false
     }
 
     setBooks((prevBooks) =>
       prevBooks.map((book) => (book.id === data.id ? data : book)),
     )
-    setEditingBook(null)
+    return true
   }
 
-  const handleFormSubmit = (bookData) => {
-    if (editingBook) {
-      handleUpdateBook(bookData)
-    } else {
-      handleAddBook(bookData)
+  const handleFormSubmit = async (bookData) => {
+    const success = editingBook
+      ? await handleUpdateBook(bookData)
+      : await handleAddBook(bookData)
+
+    if (success) {
+      setIsModalOpen(false)
+      setEditingBook(null)
     }
   }
 
-  const handleCancelEdit = () => {
+  const handleOpenCreateModal = () => {
+    setEditingBook(null)
+    setIsModalOpen(true)
+  }
+
+  const handleEditRequest = (book) => {
+    setEditingBook(book)
+    setIsModalOpen(true)
+  }
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false)
     setEditingBook(null)
   }
 
@@ -89,7 +115,7 @@ function App() {
     setBooks((prevBooks) => prevBooks.filter((book) => book.id !== id))
 
     if (editingBook?.id === id) {
-      setEditingBook(null)
+      handleCloseModal()
     }
   }
 
@@ -97,27 +123,37 @@ function App() {
     <main className="app">
       <h1>나의 서재</h1>
 
-      <BookForm
-        onSubmit={handleFormSubmit}
-        editingBook={editingBook}
-        onCancel={handleCancelEdit}
-      />
+      <StatusTabs value={statusFilter} onChange={setStatusFilter} />
 
       {isLoading ? (
         <p className="empty-message">불러오는 중...</p>
-      ) : books.length === 0 ? (
-        <p className="empty-message">아직 기록된 책이 없습니다. 첫 책을 등록해 보세요.</p>
+      ) : filteredBooks.length === 0 ? (
+        <p className="empty-message">
+          {statusFilter === 'all'
+            ? '아직 기록된 책이 없습니다. 첫 책을 등록해 보세요.'
+            : '해당 상태의 책이 아직 없습니다.'}
+        </p>
       ) : (
         <div className="book-grid">
-          {books.map((book) => (
+          {filteredBooks.map((book) => (
             <BookCard
               key={book.id}
               book={book}
-              onEdit={setEditingBook}
+              onEdit={handleEditRequest}
               onDelete={handleDeleteBook}
             />
           ))}
         </div>
+      )}
+
+      <button type="button" className="fab-add-button" onClick={handleOpenCreateModal} aria-label="새 책 등록하기">
+        🌱
+      </button>
+
+      {isModalOpen && (
+        <Modal onClose={handleCloseModal}>
+          <BookForm onSubmit={handleFormSubmit} editingBook={editingBook} onCancel={handleCloseModal} />
+        </Modal>
       )}
     </main>
   )

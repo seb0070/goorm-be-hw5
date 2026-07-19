@@ -1,36 +1,81 @@
 .app {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
+  width: 100%;
+  padding: 2.5rem 4vw 7rem;
+  box-sizing: border-box;
 }
 
 .empty-message {
-  color: #666;
+  color: #a39b8b;
   text-align: center;
   margin-top: 3rem;
 }
 
-.book-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 1rem;
+/* Status filter tabs */
+.status-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1.25rem 0 2rem;
+  flex-wrap: wrap;
 }
 
+.status-tab {
+  background: transparent;
+  border: 1px solid #e5e0d8;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-size: 0.88rem;
+  color: #6b6355;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.status-tab:hover {
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+
+.status-tab-active {
+  border-color: #2e7d32;
+  color: #2e7d32;
+  background: rgba(46, 125, 50, 0.08);
+  font-weight: 600;
+}
+
+/* Grid */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* Cards */
 .book-card {
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 1rem;
+  position: relative;
+  background: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 1.4rem;
   text-align: left;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.book-card:hover {
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+  transform: translateY(-2px);
 }
 
 .book-author {
-  color: #444;
-  margin: 0.25rem 0;
+  color: #6b6355;
+  margin: 0.3rem 0;
 }
 
 .book-meta {
   font-size: 0.85rem;
-  color: #888;
+  color: #a39b8b;
 }
 
 .book-rating {
@@ -39,16 +84,241 @@
 
 .book-review {
   font-size: 0.9rem;
-  color: #333;
+  color: #4a4438;
 }
 
-.book-form-actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
+/* Edit/delete actions: hidden until hover */
 .book-card-actions {
   display: flex;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
+  gap: 1rem;
+  margin-top: 0.85rem;
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.book-card:hover .book-card-actions,
+.book-card:focus-within .book-card-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.book-card-actions button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  color: #b5ac9a;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.book-edit-button:hover {
+  color: #2e7d32;
+}
+
+.book-delete-button:hover {
+  color: #c0392b;
+}
+
+/* Book form */
+.book-form-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+
+.book-form-actions button {
+  flex: 1;
+  border-radius: 10px;
+  padding: 0.65rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid #e5e0d8;
+  background: #fff;
+  color: #6b6355;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.book-form-actions button[type='button']:hover {
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+
+.book-form-actions button[type='submit'] {
+  background: #2e7d32;
+  color: #fff;
+  border-color: #2e7d32;
+}
+
+.book-form-actions button[type='submit']:hover {
+  background: #256428;
+}
+
+/* Floating action button */
+.fab-add-button {
+  position: fixed;
+  right: 32px;
+  bottom: 32px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: #1b5e20;
+  color: #fff;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(27, 94, 32, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fab-add-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(27, 94, 32, 0.45);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 14, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-content {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 2.5rem 2rem 2rem;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.2);
+}
+
+.modal-close-button {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #a39b8b;
+  opacity: 0.8;
+  transition: color 0.15s ease, opacity 0.15s ease;
+}
+
+.modal-close-button:hover {
+  opacity: 1;
+  color: #2e7d32;
+}
+
+/* Form layout + inputs (targeted by element since BookForm.jsx has no per-input classes) */
+.book-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.book-form-title {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2f2a1f;
+}
+
+.book-form-subtitle {
+  margin: -0.35rem 0 0.25rem;
+  font-size: 0.85rem;
+  color: #a39b8b;
+}
+
+.book-form input[type='text'],
+.book-form select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.95rem;
+  background: #faf9f6;
+  color: #2f2a1f;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.book-form input[type='text']:hover,
+.book-form select:hover {
+  border-color: rgba(46, 125, 50, 0.5);
+}
+
+.book-form input[type='text']:focus,
+.book-form select:focus {
+  outline: none;
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+  background: #fff;
+}
+
+/* Star rating: styled as its own row so it lines up with the other fields */
+.star-rating-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #e5e0d8;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  background: #faf9f6;
+  transition: border-color 0.2s ease;
+}
+
+.star-rating-field:hover {
+  border-color: rgba(46, 125, 50, 0.5);
+}
+
+.star-rating-label {
+  font-size: 0.9rem;
+  color: #6b6355;
+  font-weight: 500;
+}
+
+.star-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.star-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: #d8d2c4;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.1s ease;
+}
+
+.star-button:hover {
+  transform: scale(1.12);
+}
+
+.star-button.star-filled {
+  color: #f5a623;
 }
