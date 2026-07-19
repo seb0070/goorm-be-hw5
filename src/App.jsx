@@ -121,7 +121,7 @@ function App() {
 
   return (
     <main className="app">
-      <h1>나의 서재</h1>
+      <h1>나의 책 정원</h1>
 
       <StatusTabs value={statusFilter} onChange={setStatusFilter} />
 

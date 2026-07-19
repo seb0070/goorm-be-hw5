@@ -14,7 +14,9 @@
 .status-tabs {
   display: flex;
   gap: 0.5rem;
-  margin: 1.25rem 0 2rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 1.25rem auto 2rem;
   flex-wrap: wrap;
 }
 
